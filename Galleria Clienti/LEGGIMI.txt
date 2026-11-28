@@ -1,0 +1,95 @@
+GALLERIA CLIENTI — versione da usare sul tuo computer
+=====================================================
+
+AVVIO (Mac)
+1. Estrai lo zip e sposta la cartella «Galleria Clienti» dove preferisci
+   (es. Documenti). Le gallerie verranno salvate lì dentro, nella cartella «dati».
+2. Fai doppio clic su «Avvia Galleria.command».
+   La prima volta il Mac lo blocca perché non viene dall'App Store:
+   - clic destro sul file → Apri → Apri;
+   - se non compare «Apri»: Impostazioni di Sistema → Privacy e sicurezza →
+     in basso «Apri comunque», poi riprova il doppio clic.
+3. Al primo avvio scarica da solo il motore Node.js (circa 50 MB) e lo strumento
+   per il link pubblico (Cloudflare). Le volte dopo parte subito.
+4. Si apre il browser sullo Studio: http://localhost:4000
+
+AVVIO (Windows)
+Doppio clic su «Avvia Galleria (Windows).bat». Se Windows mostra un avviso:
+«Ulteriori informazioni» → «Esegui comunque».
+
+COME SI USA
+- Crea una galleria a sinistra, trascina gli scatti, scegli la copertina.
+- Nella colonna di destra imposti copertina, font, qualità, download, like,
+  filigrana, password e scadenza. Tutto si salva da solo.
+- «Link per il cliente»:
+  · Via internet: il link da mandare a chiunque (WhatsApp, email…).
+  · Stessa rete Wi-Fi: per chi è collegato alla tua stessa rete.
+  · Apri anteprima: vedi la galleria esattamente come la vede il cliente.
+- I like del cliente compaiono nello Studio in «Preferite del cliente»;
+  «Copia nomi preferite» copia l'elenco dei file, utile per album e ritocchi.
+
+COMPUTER FISSO SEMPRE ACCESO (consigliato)
+Il Mac della galleria resta acceso e "passivo"; tutto il resto lo fai dagli
+altri dispositivi entrando nello Studio con il tuo account.
+1. Installa Tailscale (tailscale.com/download/mac) e accedi con un account
+   gratuito (anche con Google o Apple).
+2. Apri UNA volta «Avvia Galleria.command» (scarica il motore), poi chiudilo.
+3. Doppio clic su «Installa come server (Mac).command» e rispondi alle
+   domande: cartella dell'hard disk per i dati, attivazione di Tailscale
+   Funnel (la prima volta ti apre una pagina da confermare), avvio automatico.
+4. Impostazioni di Sistema → Utenti e gruppi → Login automatico con il tuo
+   utente, così dopo un riavvio riparte da solo. Con FileVault attivo il
+   login automatico non c'è: dopo un riavvio dovrai inserire la password
+   una volta sul Mac (o disattivare FileVault).
+5. Da qualsiasi dispositivo apri https://<nome-del-mac>.<tua-rete>.ts.net/studio
+   L'indirizzo è FISSO: salvalo tra i preferiti. I link delle gallerie
+   iniziano con lo stesso indirizzo.
+   La prima volta scegli «crea account»: ti chiede il codice a 6 cifre che
+   trovi nel file CODICE-PRIMO-ACCESSO.txt nella cartella dei dati.
+- Se l'hard disk non è collegato la galleria non parte (riprova da sola ogni
+  30 secondi), così niente finisce nel posto sbagliato. Se macOS chiede
+  l'accesso al disco esterno per «node», concedilo (Impostazioni di Sistema →
+  Privacy e sicurezza → Accesso completo al disco).
+- Registro di funzionamento: ~/Library/Logs/GalleriaClienti.log
+- Per tornare all'uso normale: «Rimuovi avvio automatico (Mac).command».
+- Le impostazioni sono nel file impostazioni.json accanto a questo LEGGIMI:
+  "cartellaDati" (dove stanno le gallerie) e "link" ("tailscale",
+  "cloudflare" = link temporaneo, oppure "spento").
+- Foto: le versioni per il cliente le prepara il dispositivo da cui carichi.
+  Video: li prepara il Mac fisso, da solo.
+
+NOVITÀ
+- ACCOUNT DELLO STUDIO: in alto a destra «Account» → crea email e password.
+  Poi entri nello Studio da qualsiasi dispositivo all'indirizzo
+  <link pubblico>/studio (lo trovi copiato pronto nella finestra Account).
+  Da questo computer entri sempre senza password.
+- PROFILI DEI VISITATORI: chi apre la galleria può crearsi un profilo
+  (pulsante «Accedi»). Se attivi «Chiedi il profilo per vedere la galleria»
+  il profilo diventa obbligatorio. In «Visitatori» vedi chi è entrato,
+  quando, cosa ha guardato, scaricato e messo tra le preferite; puoi
+  disattivare o eliminare un profilo.
+- DUE COPERTINE: tra gli scatti scegli «Orizz.» (computer, tablet in
+  orizzontale) e «Vert.» (telefoni). Con «Ho già la mia grafica» carichi due
+  file distinti. Se ne manca una, si usa l'altra.
+- ORDINE: sopra gli scatti scegli Data di scatto, Nome del file o Manuale.
+  In manuale trascini l'icona ⠿ (funziona anche col dito).
+- VIDEO: si caricano come le foto. In «Condivisione → Video» scegli download
+  sì/no, filigrana e qualità (Originale, 1080p, 720p, 480p). Al primo video
+  il programma scarica da solo FFmpeg (circa 100 MB) per preparare le
+  versioni; se il download non riesce, installa FFmpeg (su Mac:
+  «brew install ffmpeg») oppure metti il file ffmpeg nella cartella app/bin.
+  Se il download del video è disattivato, il cliente può guardarlo ma non
+  trova il tasto «Scarica» (un utente esperto potrebbe comunque registrarlo).
+
+DA SAPERE
+- La galleria funziona finché la finestra del Terminale resta aperta e il
+  computer acceso. Chiudendo la finestra si spegne.
+- Senza Tailscale il link via internet è temporaneo e CAMBIA ogni volta che
+  riavvii il programma: ricopialo dallo Studio prima di mandarlo.
+- Lo Studio si apre senza password solo da questo computer; da altri
+  dispositivi serve l'account dello studio. Chi ha il link vede soltanto
+  la sua galleria.
+- Anche per caricare da altri dispositivi questo computer deve restare acceso
+  con la finestra aperta: foto e video vengono salvati qui, nella cartella «dati».
+- Le foto HEIC si caricano con Safari; con Chrome usa JPG.
+- Per fare una copia di tutto basta copiare la cartella «dati».

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Galleria</title>
+<link rel="stylesheet" href="/static/comune.css">
+<style>
+.hero{min-height:calc(100svh - 61px)}
+.hero .ctxt{font-size:clamp(44px,8vw,96px);z-index:1}
+.hero .ctxt.pos-basso{bottom:calc(8% + 72px)}
+.hero>img,.hero>picture>img{animation:slow 14s ease-out both}
+.hero.file>img,.hero.file>picture>img{animation:none}
+@keyframes slow{from{transform:scale(1.08)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.hero>img,.hero>picture>img{animation:none}}
+.hero .go{position:absolute;z-index:2;left:50%;bottom:4vh;transform:translateX(-50%);background:#fff;color:#111;border-color:#fff}
+.gal{max-width:1400px;margin:0 auto;padding:40px max(3vw,12px) 80px;scroll-margin-top:70px}
+.galHead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:20px}
+.galHead h2{font-size:clamp(30px,4vw,44px)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.masonry{columns:4 260px;column-gap:10px}
+.tile{position:relative;break-inside:avoid;margin-bottom:10px;border-radius:6px;overflow:hidden;cursor:zoom-in;display:block;width:100%;background:var(--soft)}
+.tile img,.tile video{width:100%;display:block;object-fit:cover}
+.tile .play{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:4px 12px 4px 10px;font-size:13px;display:flex;gap:6px;align-items:center;pointer-events:none}
+.heart{position:absolute;right:8px;bottom:8px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.heart svg{width:20px;height:20px;fill:none;stroke:#171414;stroke-width:1.8}
+.heart.on svg{fill:#171414}
+.gate{min-height:calc(100svh - 61px);display:grid;place-items:center;padding:24px;text-align:center}
+.gate form,.gate .frm{width:min(380px,100%)}
+.gate h2{font-size:40px;margin-bottom:8px}
+.gate input{display:block;width:100%;min-height:48px;font-size:16px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin:16px 0 12px}
+.gate .fld input{margin:4px 0 0}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(10,9,9,.97);color:#fff;display:none;grid-template-rows:auto 1fr auto}
+.lb.open{display:grid}
+.lb .top,.lb .bot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
+.lb .stage{display:grid;place-items:center;overflow:hidden;padding:0 8px}
+.lb .stage img,.lb .stage video{max-width:100%;max-height:calc(100svh - 150px);object-fit:contain}
+.lb .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+.lb .btn.on{background:#fff;color:#111;border-color:#fff}
+.foot{text-align:center;padding:24px;color:var(--mute);font-size:13px}
+.who{display:flex;gap:8px;align-items:center}
+.who .btn{min-height:38px;padding:0 14px;font-size:14px}
+</style>
+</head>
+<body>
+<header class="bar"><span class="brand" id="brand">&nbsp;</span><span class="who"><span class="muted" id="barInfo"></span><span id="acct"></span></span></header>
+<main id="main"><div class="gate"><p class="muted">Carico la galleria…</p></div></main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto">
+  <div class="top"><span id="lbCount"></span><button class="btn" id="lbClose">Chiudi</button></div>
+  <div class="stage" id="lbStage"></div>
+  <div class="bot">
+    <div class="acts"><button class="btn" id="lbPrev">‹ Prec.</button><button class="btn" id="lbNext">Succ. ›</button></div>
+    <div class="acts"><button class="btn" id="lbLike">♡ Mi piace</button><a class="btn" id="lbDl" href="#">Scarica</a></div>
+  </div>
+</div>
+
+<div class="modal" id="am" role="dialog" aria-modal="true" aria-label="Profilo"><div class="box" id="amBox"></div></div>
+
+<script src="/static/comune.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), { esc, QUAL, VQUAL, fmtDate, fmtDur, applyStyle, coverHTML, toast, api } = G;
+const slug = decodeURIComponent(location.pathname.split('/')[2] || ''), base = '/c/' + encodeURIComponent(slug);
+const S = { info: null, favOnly: false, lb: -1, user: null };
+const heartSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3.2 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.6.7-1.4 2.2-2.6 4.3-2.6 3.5 0 5.5 3.7 3.9 6.9C19 15.6 12 20 12 20z"/></svg>';
+const img = (p, v) => `${base}/${v}/${p.id}?v=${p.v}`;
+const visible = () => S.favOnly ? S.info.photos.filter(p => p.liked) : S.info.photos;
+
+/* ---------- profilo del visitatore ---------- */
+function renderAcct() {
+  const u = S.user;
+  $('acct').innerHTML = u ? `<button class="btn" id="acBtn" title="${esc(u.email)}">${esc(u.name.split(' ')[0])} · Esci</button>` : `<button class="btn" id="acBtn">Accedi</button>`;
+  $('acBtn').onclick = () => u ? logout() : openAuth();
+}
+async function logout() { try { await api('/auth/logout', { method: 'POST' }); } catch (e) {} S.user = null; S.favOnly = false; load(); }
+function authForm(mode, inModal) {
+  const reg = mode === 'reg';
+  return `<div class="tabs" role="group"><button type="button" data-mode="login" aria-pressed="${!reg}">Accedi</button><button type="button" data-mode="reg" aria-pressed="${reg}">Crea profilo</button></div>
+  <form id="af">
+    ${reg ? '<label class="fld">Nome e cognome<input id="aN" autocomplete="name" required></label>' : ''}
+    <label class="fld">Email<input id="aE" type="email" autocomplete="email" required></label>
+    <label class="fld">Password${reg ? ' (almeno 6 caratteri)' : ''}<input id="aP" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" required minlength="${reg ? 6 : 1}"></label>
+    <button class="btn pri" style="width:100%">${reg ? 'Crea profilo ed entra' : 'Entra'}</button>
+    ${inModal ? '<button type="button" class="btn" id="aX" style="width:100%;margin-top:8px">Annulla</button>' : ''}
+    <p class="note" id="aM" role="alert"></p>
+  </form>
+  <p class="note">Con il profilo ritrovi le tue preferite su ogni dispositivo. Lo studio vede il tuo nome e cosa scegli.</p>`;
+}
+function bindAuth(root, mode, inModal, done) {
+  root.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { root.innerHTML = (inModal ? '<h2 style="font-size:30px">Il tuo profilo</h2>' : root.dataset.head || '') + authForm(b.dataset.mode, inModal); bindAuth(root, b.dataset.mode, inModal, done); });
+  root.querySelector('#aX')?.addEventListener('click', () => $('am').classList.remove('open'));
+  root.querySelector('#af').addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = { email: $('aE').value, password: $('aP').value, slug, name: $('aN')?.value };
+    try { const r = await api(mode === 'reg' ? '/auth/register' : '/auth/login', { method: 'POST', body: JSON.stringify(body) }); S.user = r.user; done(); }
+    catch (er) { $('aM').textContent = er.message; }
+  });
+  setTimeout(() => root.querySelector('input')?.focus(), 30);
+}
+function openAuth(mode = 'login') {
+  const box = $('amBox'); box.innerHTML = '<h2 style="font-size:30px">Il tuo profilo</h2>' + authForm(mode, true);
+  $('am').classList.add('open'); bindAuth(box, mode, true, () => { $('am').classList.remove('open'); toast('Ciao ' + S.user.name.split(' ')[0] + '!'); load(); });
+}
+$('am').addEventListener('click', e => { if (e.target === $('am')) $('am').classList.remove('open'); });
+
+async function load() {
+  try { S.info = await api(base + '/info'); }
+  catch (e) { $('main').innerHTML = `<div class="gate"><p class="muted">${esc(e.status === 404 ? 'Questa galleria non esiste o è stata rimossa.' : 'Non riesco a caricare la galleria. Riprova tra poco.')}</p></div>`; return; }
+  const i = S.info; applyStyle(i.style); S.user = i.user || null; renderAcct();
+  document.title = i.title || 'Galleria'; $('brand').textContent = i.studio || '';
+  if (i.expired) { $('main').innerHTML = `<div class="gate"><div><h2>${esc(i.title)}</h2><p class="muted">Questa galleria è scaduta. Contatta lo studio per riattivarla.</p></div></div>`; return; }
+  if (i.needProfile) return profileGate();
+  if (i.locked) return gate();
+  render();
+}
+function profileGate() {
+  const i = S.info, head = `<h2>${esc(i.title)}</h2><p class="muted">Per vedere questa galleria accedi o crea il tuo profilo: bastano nome, email e una password.</p>`;
+  $('main').innerHTML = `<div class="gate"><div class="frm" id="pg"></div></div>`;
+  const root = $('pg'); root.dataset.head = head; root.innerHTML = head + authForm('reg', false);
+  bindAuth(root, 'reg', false, load);
+}
+function gate() {
+  const i = S.info;
+  $('main').innerHTML = `<div class="gate"><form id="gf"><h2>${esc(i.title)}</h2><p class="muted">Questa galleria è privata. Inserisci la password che ti ha dato lo studio.</p><label class="muted" for="gp" style="display:block;text-align:left;margin-top:12px">Password</label><input id="gp" type="password" autocomplete="current-password" style="margin-top:4px"><button class="btn pri" style="width:100%">Entra</button><p class="note" id="ge" role="alert"></p></form></div>`;
+  $('gp').focus();
+  $('gf').addEventListener('submit', async e => {
+    e.preventDefault();
+    try { await api(base + '/login', { method: 'POST', body: JSON.stringify({ password: $('gp').value }) }); load(); }
+    catch (er) { $('ge').textContent = er.message; }
+  });
+}
+function tileHTML(p, i) {
+  const ar = `aspect-ratio:${+p.w || 3}/${+p.h || 2}`;
+  const media = p.type === 'video'
+    ? (p.thumb ? `<img src="${img(p, 'thumb')}" alt="" loading="lazy" style="${ar}">` : `<video src="${base}/video/${p.id}?v=${p.v}#t=0.5" muted playsinline preload="metadata" style="${ar}"></video>`) + `<span class="play">▶ ${p.dur ? fmtDur(p.dur) : 'Video'}</span>`
+    : `<img src="${img(p, 'thumb')}" alt="" loading="lazy" style="${ar}">`;
+  return `<div class="tile" role="button" tabindex="0" data-open="${esc(p.id)}" aria-label="Apri ${p.type === 'video' ? 'video' : 'foto'}">${media}${i.likes ? `<button class="heart ${p.liked ? 'on' : ''}" data-like="${esc(p.id)}" aria-label="Mi piace" aria-pressed="${p.liked}">${heartSvg}</button>` : ''}</div>`;
+}
+function render() {
+  const i = S.info, list = visible(), favs = i.photos.filter(p => p.liked).length, q = QUAL.find(q => q.id === i.quality), vq = VQUAL.find(q => q.id === i.vQuality);
+  const nP = i.photos.filter(p => p.type !== 'video').length, nV = i.photos.length - nP;
+  const t = { title: i.title, subtitle: i.subtitle, date: i.date, studio: i.studio };
+  $('barInfo').textContent = i.expires ? 'Disponibile fino al ' + fmtDate(i.expires) : '';
+  const parts = i.zipParts > 1 ? Array.from({ length: i.zipParts }, (_, k) => `<a class="btn pri" href="${base}/zip?part=${k + 1}">Scarica parte ${k + 1}</a>`).join('') : (i.zipParts ? `<a class="btn pri" href="${base}/zip">Scarica tutto</a>` : '');
+  const cv = i.cover, src = (cv.useFile || cv.hasPhoto) ? { h: `${base}/cover?o=h&v=${cv.v}`, v: cv.hasV ? `${base}/cover?o=v&v=${cv.v}` : '' } : '';
+  const counts = [nP ? `${nP} fotografi${nP === 1 ? 'a' : 'e'}` : '', nV ? `${nV} video` : ''].filter(Boolean).join(' · ') || '0 fotografie';
+  const dlNote = [i.download && nP ? 'foto in qualità ' + (q ? q.name : '') : '', i.vDownload && nV ? 'video ' + (vq ? vq.name : '') : ''].filter(Boolean).join(', ');
+  $('main').innerHTML = `<section class="cover hero ${cv.useFile ? 'file' : ''}" aria-label="${esc(i.title)}">${coverHTML(cv, t, src)}<button class="btn go" id="go">Apri la galleria</button></section>
+  <section class="gal" id="gal"><div class="galHead"><div><h2>${counts}</h2><span class="muted">${esc(i.studio)}${dlNote ? ' · download: ' + esc(dlNote) : ''}</span></div>
+  <div class="acts">${i.likes ? `<button class="btn ${S.favOnly ? 'pri' : ''}" id="fav" aria-pressed="${S.favOnly}">♥ Preferite (${favs})</button>` : ''}${i.ready ? parts : ((i.download || i.vDownload) ? '<span class="muted">Download in preparazione…</span>' : '')}</div></div>
+  ${i.likes && !S.user ? `<p class="note" style="margin:-8px 0 18px"><a href="#" id="regHint" style="color:inherit">Crea il tuo profilo</a> per ritrovare le preferite su ogni dispositivo.</p>` : ''}
+  ${list.length ? `<div class="masonry">${list.map(p => tileHTML(p, i)).join('')}</div>` : `<p class="muted">${S.favOnly ? 'Nessuna preferita ancora: tocca il cuore sulle foto che ami.' : 'Le foto arriveranno a breve.'}</p>`}</section>
+  <p class="foot">${esc(i.studio)}</p>`;
+  $('go').addEventListener('click', () => $('gal').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }));
+  $('fav')?.addEventListener('click', () => { S.favOnly = !S.favOnly; render(); $('gal').scrollIntoView(); });
+  $('regHint')?.addEventListener('click', e => { e.preventDefault(); openAuth('reg'); });
+}
+async function like(id) {
+  const p = S.info.photos.find(p => p.id === id); if (!p) return;
+  p.liked = !p.liked;
+  try { await api(`${base}/like/${id}`, { method: 'POST', body: JSON.stringify({ liked: p.liked }) }); }
+  catch (e) { p.liked = !p.liked; toast(e.message); }
+}
+$('main').addEventListener('click', async e => {
+  const l = e.target.closest('[data-like]');
+  if (l) { e.stopPropagation(); await like(l.dataset.like); const y = scrollY; render(); scrollTo(0, y); return; }
+  const t = e.target.closest('[data-open]'); if (t) openLb(visible().findIndex(p => p.id === t.dataset.open));
+});
+$('main').addEventListener('keydown', e => { const t = e.target.closest('[data-open]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLb(visible().findIndex(p => p.id === t.dataset.open)); } });
+
+function openLb(i) { if (i < 0) return; S.lb = i; $('lb').classList.add('open'); drawLb(); $('lbClose').focus(); }
+function drawLb() {
+  const list = visible(), p = list[S.lb], i = S.info; if (!p) return closeLb();
+  if (p.type === 'video') {
+    $('lbStage').innerHTML = `<video src="${base}/video/${p.id}?v=${p.v}" controls playsinline autoplay preload="metadata" ${p.thumb ? `poster="${img(p, 'view')}"` : ''} ${p.dl ? '' : 'controlsList="nodownload" disablePictureInPicture'}></video>`;
+    if (!p.dl) $('lbStage').querySelector('video').addEventListener('contextmenu', e => e.preventDefault());
+  } else $('lbStage').innerHTML = `<img src="${img(p, 'view')}" alt="">`;
+  $('lbCount').textContent = `${S.lb + 1} / ${list.length}`;
+  $('lbLike').hidden = !i.likes; $('lbLike').classList.toggle('on', p.liked); $('lbLike').textContent = p.liked ? '♥ Ti piace' : '♡ Mi piace';
+  $('lbDl').hidden = !p.dl; $('lbDl').href = `${base}/dl/${p.id}`;
+}
+function closeLb() { $('lbStage').innerHTML = ''; $('lb').classList.remove('open'); S.lb = -1; const y = scrollY; render(); scrollTo(0, y); }
+function step(d) { const n = visible().length; if (!n) return; S.lb = (S.lb + d + n) % n; drawLb(); }
+$('lbClose').addEventListener('click', closeLb); $('lbPrev').addEventListener('click', () => step(-1)); $('lbNext').addEventListener('click', () => step(1));
+$('lbLike').addEventListener('click', async () => {
+  const p = visible()[S.lb]; if (!p) return; await like(p.id);
+  if (S.favOnly && !p.liked) { if (!visible().length) return closeLb(); S.lb = Math.min(S.lb, visible().length - 1); }
+  drawLb();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('am').classList.contains('open')) return $('am').classList.remove('open'); if (S.lb < 0) return; if (e.key === 'Escape') closeLb(); if (e.target.tagName === 'VIDEO') return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+let sx = null; $('lbStage').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+$('lbStage').addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); sx = null; });
+load();
+}
+</script>
+</body>
+</html>

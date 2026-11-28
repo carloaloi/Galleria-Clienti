@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio · Galleria Clienti</title>
+<link rel="stylesheet" href="/static/comune.css">
+<style>
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr) 360px;gap:28px;max-width:1500px;margin:0 auto;padding:24px max(3vw,16px) 64px}
+@media(max-width:1200px){.wrap{grid-template-columns:220px minmax(0,1fr)}.side{grid-column:1/-1}}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.list h3,.side h3{margin:0 0 12px;font-size:17px;font-weight:500}
+.newG{display:flex;gap:6px;margin-bottom:14px}
+.newG input{flex:1;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+.gl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.gl button{width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:10px;padding:10px 12px;min-height:44px}
+.gl button[aria-current=true]{border-color:var(--line);background:var(--soft)}
+.gl small{display:block;color:var(--mute);font-size:13px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.head h2{font-size:clamp(28px,3vw,38px)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.covers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.316fr);gap:12px;align-items:start}
+.covers figure{margin:0}.covers figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.coverPrev{aspect-ratio:16/9;border-radius:14px;font-size:clamp(22px,3vw,40px)}
+.coverPrev.vert{aspect-ratio:9/16;font-size:clamp(12px,1.1vw,18px)}
+.coverPrev .empty{min-height:100%;color:#aaa;font-size:14px;padding:8px}
+.drop{margin-top:18px;border:1.5px dashed var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--mute);transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--acc);background:var(--soft)}
+.drop strong{color:var(--ink);font-weight:500}
+.prog{margin-top:14px;display:none}.prog.on{display:block}
+.prog .track{height:6px;background:var(--soft);border-radius:9px;overflow:hidden}.prog .fill{height:100%;width:0;background:var(--acc);transition:width .2s}
+.gridHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:26px 0 12px}
+.gridHead h2{font-size:30px}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sortBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.sortBar select{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:14px}
+.sortBar .btn{min-height:40px;font-size:14px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.sitem{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--soft);touch-action:auto}
+.sitem img,.sitem video{width:100%;height:100%;object-fit:cover;display:block}
+.sitem.dragging{opacity:.55;outline:2px solid var(--acc);z-index:2}
+.sitem .ops{position:absolute;inset:auto 6px 6px 6px;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.chip{min-height:30px;padding:0 9px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#171414;font-size:12px}
+.chip.on{background:#171414;color:#fff}
+.chip.drag{position:absolute;top:6px;right:6px;min-height:36px;min-width:36px;font-size:18px;cursor:grab;touch-action:none}
+.badge{position:absolute;top:6px;left:6px;font-size:12px;background:#171414;color:#fff;padding:2px 8px;border-radius:999px;max-width:calc(100% - 50px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.liked{position:absolute;top:32px;left:6px;font-size:12px;background:#fff;color:#171414;padding:2px 8px;border-radius:999px}
+.vstat{position:absolute;left:6px;right:6px;top:50%;transform:translateY(-50%);text-align:center;font-size:12px;background:rgba(0,0,0,.65);color:#fff;border-radius:8px;padding:6px}
+.side .card{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.side h4{margin:16px 0 8px;font-size:15px;font-weight:500}
+label.f{display:block;margin-bottom:14px;font-size:14px;color:var(--mute)}
+label.f input,label.f select{display:block;width:100%;margin-top:5px;min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=range]{accent-color:#6b6b6b;width:100%;padding:0!important;border:0!important}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:15px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:#6b6b6b}
+.qual{display:grid;gap:8px;margin-bottom:8px}
+.qual label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.qual label:has(input:checked){border-color:var(--acc);background:var(--soft)}
+.qual input{accent-color:#6b6b6b}.qual small{display:block;color:var(--mute);font-size:13px}
+.link{display:flex;gap:6px;margin:6px 0 10px}
+.link input{flex:1;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-right:6px}.dot.on{background:#2e7d4f}.dot.err{background:#b3261e}
+.empty{display:grid;place-items:center;min-height:50vh;text-align:center;color:var(--mute)}
+.fileRow{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1.5px dashed var(--line);border-radius:10px;padding:10px 12px;margin:6px 0 10px}
+.fileRow b{font-weight:500;font-size:14px}.fileRow small{display:block;color:var(--mute);font-size:12px}
+.fileRow .btn{min-height:38px;font-size:14px;padding:0 12px}
+.hdr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hdr .btn{min-height:38px;font-size:14px;padding:0 14px}
+.banner{background:var(--soft);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.acts.tight .btn{min-height:36px;font-size:13px;padding:0 12px}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+.feed li{line-height:1.35}.feed small{display:block;color:var(--mute);font-size:12px}
+.vw{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.vw .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.vw h3{margin:0;font-size:18px;font-weight:500}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 4px;font-size:14px}.stats b{font-weight:600}
+.pill{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin:4px 4px 0 0}
+.pill.off{background:#b3261e;color:#fff;border-color:#b3261e}
+</style>
+</head>
+<body>
+<header class="bar">
+  <span class="brand">Galleria Clienti <span class="muted" style="font-family:var(--bodyF)">· Studio</span></span>
+  <span class="hdr"><span class="muted" id="tunnelBar"><span class="dot"></span>Link pubblico spento</span><button class="btn" id="viewersBtn">Visitatori</button><button class="btn" id="acctBtn">Account</button></span>
+</header>
+<div class="banner" id="ownerBanner" hidden><span>Crea l'account dello studio per caricare e gestire le gallerie anche dal telefono o da un altro computer.</span><button class="btn pri" id="ownerBannerBtn" style="min-height:38px">Crea account</button></div>
+
+<div class="wrap">
+  <nav class="list" aria-label="Gallerie">
+    <h3>Gallerie</h3>
+    <form class="newG" id="newG"><input id="newT" placeholder="Nuova galleria…" aria-label="Titolo nuova galleria"><button class="btn pri" aria-label="Crea">+</button></form>
+    <ul class="gl" id="gl"></ul>
+  </nav>
+
+  <main id="ed"><div class="empty"><div><h2>Crea la prima galleria</h2><p>Scrivi un titolo a sinistra, ad esempio «I 18 anni di Francesca».</p></div></div></main>
+
+  <aside class="side" id="side" hidden>
+    <div class="card">
+      <h3>Link per il cliente</h3>
+      <div id="links"></div>
+    </div>
+    <div class="card">
+      <h3>Evento e copertina</h3>
+      <label class="tog"><span>Ho già la mia grafica (file)</span><input type="checkbox" data-k="cover.useFile" id="useFile"></label>
+      <div id="fileCtl" hidden style="margin:6px 0 14px">
+        <div class="fileRow"><span><b>Orizzontale</b><small id="cfH">Per computer e tablet in orizzontale</small></span><span class="acts"><label class="btn" for="coverFileH">Carica</label><button class="btn" data-cdel="h" hidden>✕</button></span></div>
+        <div class="fileRow"><span><b>Verticale</b><small id="cfV">Per telefoni e dispositivi in verticale</small></span><span class="acts"><label class="btn" for="coverFileV">Carica</label><button class="btn" data-cdel="v" hidden>✕</button></span></div>
+        <input id="coverFileH" type="file" accept="image/*" hidden><input id="coverFileV" type="file" accept="image/*" hidden>
+        <p class="note">I file vengono mostrati così come sono, senza testo aggiunto. Se ne carichi una sola, vale per tutti i dispositivi.</p>
+      </div>
+      <label class="f">Titolo<input data-k="title"></label>
+      <label class="f">Sottotitolo<input data-k="subtitle"></label>
+      <label class="f">Data<input type="date" data-k="date"></label>
+      <label class="f">Cliente<input data-k="client"></label>
+      <label class="f">Firma dello studio<input data-k="studio"></label>
+      <div id="autoCtl">
+        <label class="f">Font<select data-k="cover.font" data-fonts></select></label>
+        <label class="f">Dimensione testo <span data-show="cover.size">100</span>%<input type="range" min="60" max="150" step="5" data-k="cover.size"></label>
+        <label class="f">Posizione<select data-k="cover.pos"><option value="basso">In basso</option><option value="centro">Al centro</option><option value="alto">In alto</option></select></label>
+        <label class="f">Allineamento<select data-k="cover.align"><option value="center">Centrato</option><option value="left">A sinistra</option></select></label>
+        <label class="tog"><span>Mostra la data</span><input type="checkbox" data-k="cover.showDate"></label>
+        <label class="tog"><span>Mostra la firma</span><input type="checkbox" data-k="cover.showSig"></label>
+        <label class="f">Scurimento foto <span data-show="cover.dim">45</span>%<input type="range" min="0" max="80" step="5" data-k="cover.dim"></label>
+        <p class="note">Tra gli scatti scegli «Orizz.» per la copertina dei computer e «Vert.» per quella dei telefoni. Senza copertina verticale, i telefoni usano quella orizzontale.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Stile della galleria</h3>
+      <label class="f">Font dei titoli<select data-k="style.headFont" data-fonts></select></label>
+      <label class="f">Font del testo<select data-k="style.bodyFont" data-fonts></select></label>
+      <p class="note">Vale per nome dello studio, titoli e testi della vista cliente.</p>
+    </div>
+    <div class="card">
+      <h3>Condivisione</h3>
+      <label class="tog"><span>Chiedi il profilo per vedere la galleria</span><input type="checkbox" data-k="share.requireProfile"></label>
+      <p class="note" style="margin:0 0 10px">Chi apre il link deve accedere o crearsi un profilo: in «Visitatori» vedi chi è entrato, cosa ha guardato e scaricato.</p>
+      <label class="f">Password (facoltativa)<input data-k="share.password" placeholder="Nessuna" autocomplete="off"></label>
+      <label class="tog"><span>Scadenza</span><input type="checkbox" id="expOn"></label>
+      <label class="f" id="expWrap">Scade il<input type="date" id="expDate"></label>
+      <p class="note" id="expNo">Nessuna scadenza: la galleria resta disponibile per sempre.</p>
+      <label class="tog"><span>Like / preferite</span><input type="checkbox" data-k="share.likes"></label>
+      <label class="tog"><span>«Scarica tutto» (zip)</span><input type="checkbox" data-k="share.all"></label>
+      <label class="f" id="wmWrap" style="margin-top:8px">Testo filigrana (foto e video)<input data-k="share.wmText"></label>
+      <h4>Foto</h4>
+      <label class="tog"><span>Download consentito</span><input type="checkbox" data-k="share.download"></label>
+      <label class="tog"><span>Filigrana sulle foto</span><input type="checkbox" data-k="share.wm"></label>
+      <div class="qual" id="qual"></div>
+      <h4>Video</h4>
+      <label class="tog"><span>Download consentito</span><input type="checkbox" data-k="share.vDownload"></label>
+      <label class="tog"><span>Filigrana sui video</span><input type="checkbox" data-k="share.vWm"></label>
+      <div class="qual" id="vqual"></div>
+      <p class="note" id="ffNote"></p>
+    </div>
+    <div class="card">
+      <h3>Attività in questa galleria</h3>
+      <ul class="feed" id="gFeed"><li class="muted">Ancora nessuna visita.</li></ul>
+    </div>
+  </aside>
+</div>
+
+<div class="modal" id="modal"><div class="box"><h2 style="font-size:28px;margin-bottom:8px" id="mT"></h2><p class="muted" id="mB"></p><div class="acts" style="justify-content:flex-end;margin-top:18px"><button class="btn" id="mNo">Annulla</button><button class="btn pri" id="mYes">Elimina</button></div></div></div>
+<div class="modal" id="acctM" role="dialog" aria-modal="true" aria-label="Account"><div class="box" id="acctBox"></div></div>
+
+<script src="/static/comune.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), { esc, QUAL, VQUAL, SORTS, FONTS, fmtDur, applyStyle, coverHTML, toast, sortItems } = G;
+const S = { state: null, g: null, filter: 'all', busy: 0, rendering: false, view: 'gallery' };
+const api = async (u, o) => { try { return await G.api(u, o); } catch (e) { if (e.status === 401 && S.state && !S.state.local) location.reload(); throw e; } };
+const upload = async (u, b, onp) => { try { return await G.upload(u, b, onp); } catch (e) { if (e.status === 401 && S.state && !S.state.local) location.reload(); throw e; } };
+const isVid = p => p.type === 'video';
+const getK = (o, k) => k.split('.').reduce((a, x) => a?.[x], o);
+const setK = (o, k, v) => { const ks = k.split('.'), last = ks.pop(); ks.reduce((a, x) => a[x], o)[last] = v; };
+const ago = t => { if (!t) return 'mai'; const s = (Date.now() - Date.parse(t)) / 1000; if (s < 60) return 'adesso'; if (s < 3600) return Math.floor(s / 60) + ' min fa'; if (s < 86400) return Math.floor(s / 3600) + ' ore fa'; if (s < 172800) return 'ieri'; return new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }); };
+document.querySelectorAll('[data-fonts]').forEach(s => s.innerHTML = FONTS.map((f, i) => `<option value="${i}">${esc(f[0])}</option>`).join(''));
+
+/* ---------- stato e lista ---------- */
+const sig = p => [p.likedBy?.join(','), p.vstate, p.vJob, p.vk, p.verr, p.files?.thumb?.crc, p.w, p.h].join('|');
+async function refreshState() {
+  try { S.state = await api('/api/state'); } catch (e) { return; }
+  renderList(); renderTunnel(); renderHeader();
+  if (S.g && S.view === 'gallery') { // aggiorna like e video senza toccare i campi
+    try {
+      const g = await api('/api/galleries/' + S.g.id), before = S.g.photos.reduce((n, p) => n + (p.likedBy?.length || 0), 0);
+      const map = new Map(g.photos.map(p => [p.id, p])); let ch = false;
+      for (const p of S.g.photos) {
+        const q = map.get(p.id); if (!q) continue; const s0 = sig(p);
+        Object.assign(p, { likedBy: q.likedBy, liked: q.liked, likers: q.likers, vstate: q.vstate, vJob: q.vJob, vk: q.vk, verr: q.verr, vReady: q.vReady, vNeeds: q.vNeeds, taken: q.taken });
+        if (isVid(p)) Object.assign(p, { w: q.w, h: q.h, dur: q.dur, files: { ...p.files, ...q.files } });
+        if (sig(p) !== s0) ch = true;
+      }
+      S.g.wmPng = g.wmPng;
+      if (ch) { renderGrid(); const after = S.g.photos.reduce((n, p) => n + (p.likedBy?.length || 0), 0); if (after > before) toast(`Nuove preferite: +${after - before}`); }
+      loadFeed();
+    } catch (e) {}
+  }
+  if (S.view === 'viewers' && !document.querySelector('#ed :focus')) renderViewers(true);
+}
+function renderHeader() {
+  const st = S.state; $('ownerBanner').hidden = !!st.owner || !st.local;
+  $('viewersBtn').textContent = `Visitatori${st.viewers ? ' (' + st.viewers + ')' : ''}`;
+  $('acctBtn').textContent = st.local ? 'Account' : 'Account · Esci';
+  const f = st.video, note = $('ffNote');
+  if (note) note.textContent = f.ffmpeg === 'downloading' ? 'Scarico FFmpeg per elaborare i video (solo la prima volta)…' : f.ffmpeg === 'error' ? f.error : f.queue ? `Video in elaborazione: ${f.queue}` : 'I video vengono preparati sul computer dello studio; il cliente li vede quando sono pronti.';
+}
+function renderList() {
+  const gs = S.state?.galleries || [];
+  $('gl').innerHTML = gs.length ? gs.map(g => `<li><button data-g="${esc(g.id)}" aria-current="${S.view === 'gallery' && S.g?.id === g.id}">${esc(g.title)}<small>${g.count} foto${g.videos ? ` · ${g.videos} video` : ''}${g.liked ? ` · ♥ ${g.liked}` : ''}${g.expired ? ' · scaduta' : ''}</small></button></li>`).join('') : '<li class="muted">Nessuna galleria</li>';
+}
+$('gl').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) openGallery(b.dataset.g); });
+$('newG').addEventListener('submit', async e => {
+  e.preventDefault(); const t = $('newT').value.trim(); if (!t) return $('newT').focus();
+  const g = await api('/api/galleries', { method: 'POST', body: JSON.stringify({ title: t }) });
+  $('newT').value = ''; await refreshState(); openGallery(g.id);
+});
+
+/* ---------- link pubblico ---------- */
+function renderTunnel() {
+  const t = S.state.tunnel, on = t.status === 'on';
+  const label = { on: 'Link pubblico attivo', off: 'Link pubblico spento', downloading: 'Preparo il link pubblico (primo avvio)…', starting: 'Attivo il link pubblico…', error: 'Link pubblico non disponibile' }[t.status] || '';
+  $('tunnelBar').innerHTML = `<span class="dot ${on ? 'on' : t.status === 'error' ? 'err' : ''}"></span>${esc(label)}`;
+  if (!S.g || S.view !== 'gallery') return;
+  const path = '/g/' + S.g.slug, pub = on ? t.url + path : '';
+  const lan = (S.state.lan || []).map(u => u + path);
+  const key = JSON.stringify([pub, lan, t.status, t.error, t.fixed, S.g.slug, S.state.local]); if ($('links').dataset.key === key) return; $('links').dataset.key = key;
+  $('links').innerHTML = `
+    <p class="muted" style="margin:0"><span class="dot ${on ? 'on' : t.status === 'error' ? 'err' : ''}"></span>Via internet, per chiunque</p>
+    ${on ? `<div class="link"><input readonly value="${esc(pub)}" aria-label="Link pubblico"><button class="btn pri" data-copy="${esc(pub)}">Copia</button></div>`
+      : `<p class="note" style="margin-bottom:10px">${esc(t.error || label)}</p>`}
+    <p class="muted" style="margin:0">Stessa rete Wi-Fi</p>
+    ${lan.length ? lan.map(u => `<div class="link"><input readonly value="${esc(u)}" aria-label="Link rete locale"><button class="btn" data-copy="${esc(u)}">Copia</button></div>`).join('') : '<p class="note">Nessuna rete locale trovata.</p>'}
+    <div class="acts"><a class="btn" href="${esc(path)}" target="_blank" rel="noopener">Apri anteprima</a>${on ? (S.state.local ? '<button class="btn" data-tun="stop">Spegni link</button>' : '') : `<button class="btn" data-tun="start" ${['starting', 'downloading'].includes(t.status) ? 'disabled' : ''}>${t.status === 'error' ? 'Riattiva' : 'Attiva link'}</button>`}</div>
+    <p class="note">${t.fixed ? 'Indirizzo fisso: resta uguale anche dopo un riavvio.' : 'Il link pubblico cambia ogni volta che riapri il programma: ricopialo prima di mandarlo.'}</p>`;
+}
+$('links').addEventListener('click', async e => {
+  const c = e.target.closest('[data-copy]');
+  if (c) copy(c.dataset.copy, c.previousElementSibling);
+  const t = e.target.closest('[data-tun]');
+  if (t) { await api('/api/tunnel/' + t.dataset.tun, { method: 'POST' }); setTimeout(refreshState, 300); }
+});
+async function copy(text, input) { try { await navigator.clipboard.writeText(text); toast('Link copiato'); } catch (er) { input?.select(); toast('Seleziona e copia il link'); } }
+
+/* ---------- editor ---------- */
+async function openGallery(id) {
+  S.g = await api('/api/galleries/' + id); S.filter = 'all'; S.view = 'gallery';
+  $('side').hidden = false; $('links').dataset.key = ''; $('gFeed').dataset.key = '';
+  $('ed').innerHTML = `
+    <div class="head"><h2 id="hT"></h2><div class="acts"><a class="btn" id="prev" target="_blank" rel="noopener">Anteprima cliente</a><button class="btn" id="del">Elimina galleria</button></div></div>
+    <div class="covers"><figure><div class="cover coverPrev" id="coverPrev"></div><figcaption>Computer e schermi orizzontali</figcaption></figure><figure><div class="cover coverPrev vert" id="coverPrevV"></div><figcaption>Telefoni</figcaption></figure></div>
+    <div class="drop" id="drop"><p style="margin:0 0 12px"><strong>Trascina qui foto e video</strong> oppure</p><label class="btn pri" for="file">Scegli foto o video</label><input id="file" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4,.m4v,.mkv,.avi" multiple hidden>
+      <p class="note">Gli originali restano intatti. Le versioni per il cliente si preparano in base alla qualità scelta.</p>
+      <div class="prog" id="prog"><div class="track"><div class="fill" id="fill"></div></div><p class="note" id="progT"></p></div></div>
+    <div class="gridHead"><h2>Scatti</h2><div class="acts"><div class="seg" role="group" aria-label="Filtro"><button data-f="all">Tutti</button><button data-f="liked">Preferite del cliente</button></div><button class="btn" id="copyFav">Copia nomi preferite</button></div></div>
+    <div class="sortBar"><label class="muted" for="sortSel">Ordine</label><select id="sortSel">${SORTS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><button class="btn" id="sortDir"></button><span class="note" id="sortNote" style="margin:0"></span></div>
+    <div class="sgrid" id="sgrid"></div>`;
+  $('prev').href = '/g/' + S.g.slug;
+  bindEditor(); fillForm(); renderCover(); renderGrid(); renderList(); if (S.state) { renderTunnel(); renderHeader(); }
+  loadFeed(); scheduleRender();
+}
+function fillForm() {
+  const g = S.g;
+  document.querySelectorAll('.side [data-k]').forEach(el => { const v = getK(g, el.dataset.k); if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? ''; });
+  document.querySelectorAll('[data-show]').forEach(el => el.textContent = getK(g, el.dataset.show));
+  $('qual').innerHTML = QUAL.map(q => `<label><input type="radio" name="q" value="${q.id}" ${q.id === g.share.quality ? 'checked' : ''}><span>${q.name}<small>${q.desc}</small></span></label>`).join('');
+  $('vqual').innerHTML = VQUAL.map(q => `<label><input type="radio" name="vq" value="${q.id}" ${q.id === g.share.vQuality ? 'checked' : ''}><span>${q.name}<small>${q.desc}</small></span></label>`).join('');
+  $('expOn').checked = !!g.share.expires; $('expDate').value = g.share.expires || S.lastExp || new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10);
+  $('cfH').textContent = g.cover.file ? 'Caricata · per computer e tablet' : 'Per computer e tablet in orizzontale';
+  $('cfV').textContent = g.cover.fileV ? 'Caricata · per telefoni' : 'Per telefoni e dispositivi in verticale';
+  document.querySelector('[data-cdel="h"]').hidden = !g.cover.file; document.querySelector('[data-cdel="v"]').hidden = !g.cover.fileV;
+  syncVis();
+}
+function syncVis() {
+  const g = S.g; $('fileCtl').hidden = !g.cover.useFile; $('autoCtl').hidden = g.cover.useFile;
+  $('wmWrap').hidden = !g.share.wm && !g.share.vWm; $('expWrap').hidden = !$('expOn').checked; $('expNo').hidden = $('expOn').checked;
+  applyStyle(g.style);
+}
+function coverPhoto(o) {
+  const g = S.g, ok = p => p && !isVid(p) && p.files.view, ids = o === 'v' ? [g.cover.photoIdV, g.cover.photoId] : [g.cover.photoId, g.cover.photoIdV];
+  for (const id of ids) { const p = id && g.photos.find(x => x.id === id); if (ok(p)) return p; }
+  return g.photos.find(ok);
+}
+function coverImg(o) {
+  const g = S.g;
+  if (g.cover.useFile) { const has = o === 'v' ? (g.cover.fileV ? 'v' : g.cover.file ? 'h' : '') : (g.cover.file ? 'h' : g.cover.fileV ? 'v' : ''); return has ? `/api/galleries/${g.id}/cover?o=${has}&v=${(g.cover.v || 0) + '-' + (g.cover.vV || 0)}` : ''; }
+  const p = coverPhoto(o); return p ? `/api/galleries/${g.id}/photos/${p.id}/view` : '';
+}
+function renderCover() {
+  const g = S.g; if (!$('coverPrev')) return;
+  for (const [id, o] of [['coverPrev', 'h'], ['coverPrevV', 'v']]) {
+    const el = $(id); el.classList.toggle('file', !!g.cover.useFile);
+    el.innerHTML = coverHTML({ ...g.cover }, g, coverImg(o)) || `<div class="empty">${g.cover.useFile ? 'Carica la copertina' : 'Carica le foto'}</div>`;
+  }
+  $('hT').textContent = g.title;
+}
+function vStatus(p) {
+  if (!isVid(p)) return '';
+  if (!p.files.orig) return 'In caricamento…';
+  if (p.vstate === 'error') return 'Errore: ' + (p.verr || 'video non elaborato') + ' <button class="chip" data-vretry>Riprova</button>';
+  if (p.vstate === 'noffmpeg') return 'FFmpeg non disponibile <button class="chip" data-vretry>Riprova</button>';
+  if (p.vstate === 'waitwm') return 'Preparo la filigrana…';
+  if (p.vk === S.g.videoKey && p.vstate === 'ready') return '';
+  if (p.vJob !== undefined && p.vJob !== null) return `Elaboro ${p.vJob}%`;
+  return p.vReady ? '' : 'In coda per l\'elaborazione';
+}
+function ordered() { return sortItems(S.g.photos, S.g.sort, S.g.sortDir); }
+function renderGrid() {
+  const g = S.g; if (!$('sgrid')) return;
+  const all = ordered(), favs = all.filter(p => p.likedBy?.length), list = S.filter === 'liked' ? favs : all, manual = g.sort === 'manual' && S.filter === 'all';
+  document.querySelectorAll('[data-f]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.f === S.filter); if (b.dataset.f === 'liked') b.textContent = `Preferite del cliente (${favs.length})`; });
+  $('sortSel').value = g.sort; $('sortDir').hidden = g.sort === 'manual';
+  $('sortDir').textContent = g.sort === 'name' ? (g.sortDir === 'desc' ? 'Z → A' : 'A → Z') : (g.sortDir === 'desc' ? 'Dalla più recente' : 'Dalla più vecchia');
+  $('sortNote').textContent = g.sort === 'manual' ? (S.filter === 'all' ? 'Trascina ⠿ per spostare foto e video.' : 'Torna su «Tutti» per spostare.') : '';
+  $('sgrid').innerHTML = list.length ? list.map(p => {
+    const thumb = p.files.thumb ? `<img src="/api/galleries/${g.id}/photos/${p.id}/thumb?c=${p.files.thumb.crc}" alt="${esc(p.name)}" loading="lazy" draggable="false">` : (isVid(p) && p.files.orig ? `<video src="/api/galleries/${g.id}/photos/${p.id}/orig#t=0.5" muted playsinline preload="metadata"></video>` : '<div class="empty" style="min-height:100%;font-size:13px">In caricamento…</div>');
+    const cv = [p.id === g.cover.photoId && !g.cover.useFile ? 'Orizz.' : '', p.id === g.cover.photoIdV && !g.cover.useFile ? 'Vert.' : ''].filter(Boolean).join(' + ');
+    const st = vStatus(p), lk = p.likedBy?.length || 0;
+    return `<div class="sitem" data-id="${p.id}" title="${esc(p.name)}">${thumb}${isVid(p) ? `<span class="badge">▶ ${p.dur ? fmtDur(p.dur) : 'video'}</span>` : (cv ? `<span class="badge">Copertina ${cv}</span>` : '')}${lk ? `<span class="liked" title="${esc((p.likers || []).join(', '))}">♥ ${lk}</span>` : ''}${st ? `<div class="vstat">${st}</div>` : ''}
+      ${manual ? '<button class="chip drag" data-drag aria-label="Trascina per spostare">⠿</button>' : ''}
+      <div class="ops">${isVid(p) ? '' : `<button class="chip ${p.id === g.cover.photoId ? 'on' : ''}" data-cover="h" title="Copertina per computer">Orizz.</button><button class="chip ${p.id === g.cover.photoIdV ? 'on' : ''}" data-cover="v" title="Copertina per telefoni">Vert.</button>`}<button class="chip" data-del aria-label="Rimuovi ${esc(p.name)}">✕</button></div></div>`;
+  }).join('') : `<p class="muted">${S.filter === 'liked' ? 'Il cliente non ha ancora scelto preferite.' : 'Nessuno scatto: trascinali qui sopra.'}</p>`;
+}
+
+/* ordine manuale: trascinamento con mouse o dito */
+function bindDrag() {
+  const grid = $('sgrid'); let drag = null;
+  grid.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-drag]'); if (!h) return;
+    e.preventDefault(); const item = h.closest('.sitem'); drag = { item, id: e.pointerId }; item.classList.add('dragging');
+    try { h.setPointerCapture(e.pointerId); } catch (er) {}
+  });
+  grid.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return; e.preventDefault();
+    if (e.clientY < 70) scrollBy(0, -14); else if (e.clientY > innerHeight - 70) scrollBy(0, 14);
+    const el = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList?.contains('sitem') && x !== drag.item);
+    if (!el || el.parentNode !== grid) return;
+    const r = el.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2;
+    grid.insertBefore(drag.item, after ? el.nextSibling : el);
+  });
+  const end = async e => {
+    if (!drag || e.pointerId !== drag.id) return; drag.item.classList.remove('dragging'); drag = null;
+    const ids = [...grid.querySelectorAll('.sitem')].map(x => x.dataset.id), pos = new Map(ids.map((id, i) => [id, i]));
+    S.g.photos.sort((a, b) => (pos.get(a.id) ?? 1e9) - (pos.get(b.id) ?? 1e9));
+    try { await api(`/api/galleries/${S.g.id}/order`, { method: 'POST', body: JSON.stringify({ ids }) }); } catch (er) { toast('Ordine non salvato: ' + er.message); }
+  };
+  grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
+}
+
+/* salvataggio automatico */
+let saveT, pending = {};
+function patch(k, v) {
+  setK(S.g, k, v); const top = k.split('.')[0];
+  pending[top] = typeof S.g[top] === 'object' ? { ...S.g[top] } : S.g[top];
+  clearTimeout(saveT); saveT = setTimeout(flush, 400);
+}
+async function flush() {
+  const body = pending; pending = {}; if (!Object.keys(body).length || !S.g) return;
+  try { const g = await api('/api/galleries/' + S.g.id, { method: 'PATCH', body: JSON.stringify(body) }); Object.assign(S.g, { renderKey: g.renderKey, needsRender: g.needsRender, videoKey: g.videoKey, wmPng: g.wmPng }); if (body.share) scheduleRender(); refreshState(); }
+  catch (e) { toast('Non salvato: ' + e.message); }
+}
+function bindEditor() {
+  $('file').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+  const d = $('drop');
+  ['dragenter', 'dragover'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove('over'); }));
+  d.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+  $('sgrid').addEventListener('click', async e => {
+    const it = e.target.closest('.sitem'); if (!it) return; const id = it.dataset.id;
+    const c = e.target.closest('[data-cover]'), x = e.target.closest('[data-del]'), rt = e.target.closest('[data-vretry]');
+    if (c) { const k = c.dataset.cover === 'v' ? 'cover.photoIdV' : 'cover.photoId'; patch(k, getK(S.g, k) === id && c.dataset.cover === 'v' ? null : id); if (S.g.cover.useFile) patch('cover.useFile', false), fillForm(); renderCover(); renderGrid(); }
+    if (x) {
+      const p = S.g.photos.find(p => p.id === id);
+      ask(`Rimuovere ${isVid(p) ? 'questo video' : 'questa foto'}?`, `«${p.name}» sparisce dalla galleria. Il file originale sul tuo dispositivo resta dov'è.`, async () => {
+        await api(`/api/galleries/${S.g.id}/photos/${id}`, { method: 'DELETE' }); S.g.photos = S.g.photos.filter(p => p.id !== id);
+        if (S.g.cover.photoId === id) S.g.cover.photoId = S.g.photos.find(p => !isVid(p))?.id || null; if (S.g.cover.photoIdV === id) S.g.cover.photoIdV = null;
+        renderCover(); renderGrid(); refreshState();
+      }, 'Rimuovi');
+    }
+    if (rt) { await api(`/api/galleries/${S.g.id}/videos/retry`, { method: 'POST' }); toast('Riprovo a preparare i video'); setTimeout(refreshState, 800); }
+  });
+  bindDrag();
+  $('sortSel').addEventListener('change', async e => {
+    const v = e.target.value;
+    if (v === 'manual') { // parte dall'ordine che vedi adesso
+      const ids = ordered().map(p => p.id), pos = new Map(ids.map((id, i) => [id, i]));
+      S.g.photos.sort((a, b) => pos.get(a.id) - pos.get(b.id)); S.g.sort = 'manual'; renderGrid();
+      try { await api(`/api/galleries/${S.g.id}/order`, { method: 'POST', body: JSON.stringify({ ids, manual: true }) }); } catch (er) { toast('Non salvato: ' + er.message); }
+      return;
+    }
+    S.g.sort = v; S.g.sortDir = 'asc'; renderGrid();
+    try { await api('/api/galleries/' + S.g.id, { method: 'PATCH', body: JSON.stringify({ sort: v, sortDir: 'asc' }) }); } catch (er) { toast('Non salvato: ' + er.message); }
+  });
+  $('sortDir').addEventListener('click', async () => {
+    S.g.sortDir = S.g.sortDir === 'desc' ? 'asc' : 'desc'; renderGrid();
+    try { await api('/api/galleries/' + S.g.id, { method: 'PATCH', body: JSON.stringify({ sortDir: S.g.sortDir }) }); } catch (er) { toast('Non salvato: ' + er.message); }
+  });
+  document.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { S.filter = b.dataset.f; renderGrid(); }));
+  $('copyFav').addEventListener('click', async () => {
+    const n = ordered().filter(p => p.likedBy?.length).map(p => p.name); if (!n.length) return toast('Ancora nessuna preferita');
+    try { await navigator.clipboard.writeText(n.join('\n')); toast(`Copiati ${n.length} nomi file`); } catch (e) { toast('Copia non riuscita'); }
+  });
+  $('del').addEventListener('click', () => ask(`Eliminare «${S.g.title}»?`, `Spariscono la galleria, i suoi ${S.g.photos.length} elementi dal programma e il link del cliente. I file originali sul tuo dispositivo restano dove sono.`, async () => {
+    await api('/api/galleries/' + S.g.id, { method: 'DELETE' }); S.g = null; $('side').hidden = true;
+    $('ed').innerHTML = '<div class="empty"><p>Galleria eliminata. Scegline un\'altra a sinistra.</p></div>'; refreshState();
+  }));
+}
+document.querySelector('.side').addEventListener('input', e => {
+  const el = e.target; if (!S.g) return;
+  if (el.name === 'q') { patch('share.quality', el.value); return; }
+  if (el.name === 'vq') { patch('share.vQuality', el.value); return; }
+  if (el.id === 'expOn' || el.id === 'expDate') { if ($('expDate').value) S.lastExp = $('expDate').value; patch('share.expires', $('expOn').checked ? ($('expDate').value || null) : null); syncVis(); return; }
+  const k = el.dataset.k; if (!k) return;
+  let v = el.type === 'checkbox' ? el.checked : el.value;
+  if (el.type === 'range' || el.tagName === 'SELECT' && /font/i.test(k)) v = +v;
+  patch(k, v);
+  document.querySelectorAll(`[data-show="${k}"]`).forEach(s => s.textContent = v);
+  syncVis(); renderCover();
+});
+for (const o of ['h', 'v']) $('coverFile' + o.toUpperCase()).addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f || !S.g) return; e.target.value = '';
+  toast('Carico la copertina…');
+  const ext = (f.name.split('.').pop() || 'jpg').toLowerCase();
+  try { const c = await upload(`/api/galleries/${S.g.id}/cover?o=${o}&ext=${encodeURIComponent(ext)}`, f); Object.assign(S.g.cover, c); fillForm(); renderCover(); renderGrid(); toast('Copertina ' + (o === 'v' ? 'verticale' : 'orizzontale') + ' caricata'); }
+  catch (er) { toast('Copertina non caricata: ' + er.message); }
+});
+document.querySelectorAll('[data-cdel]').forEach(b => b.addEventListener('click', async () => {
+  if (!S.g) return; const c = await api(`/api/galleries/${S.g.id}/cover?o=${b.dataset.cdel}`, { method: 'DELETE' }); Object.assign(S.g.cover, c); fillForm(); renderCover();
+}));
+function ask(t, b, yes, yesLabel = 'Elimina') { $('mT').textContent = t; $('mB').textContent = b; $('mYes').textContent = yesLabel; $('modal').classList.add('open'); $('mNo').focus(); $('mYes').onclick = async () => { $('modal').classList.remove('open'); await yes(); }; }
+$('mNo').addEventListener('click', () => $('modal').classList.remove('open'));
+
+/* ---------- attività ---------- */
+const ACT = { view: 'ha aperto la galleria', play: 'ha guardato', dl: 'ha scaricato', zip: 'ha scaricato tutto (zip)', like: 'ha messo ♥ a', unlike: 'ha tolto ♥ a', login: 'ha effettuato l\'accesso', register: 'ha creato il profilo' };
+const actLine = (a, withG) => `<li><b>${esc(a.uName)}</b> ${ACT[a.a] || a.a}${a.n ? ' «' + esc(a.n) + '»' : ''}${withG && a.gTitle ? ' · ' + esc(a.gTitle) : ''}<small>${ago(a.t)}</small></li>`;
+async function loadFeed() {
+  if (!S.g) return;
+  try {
+    const r = await api(`/api/activity?g=${S.g.id}&limit=30`), key = r.activity.map(a => a.t + a.a).join();
+    if ($('gFeed').dataset.key === key) return; $('gFeed').dataset.key = key;
+    $('gFeed').innerHTML = r.activity.length ? r.activity.map(a => actLine(a)).join('') : '<li class="muted">Ancora nessuna visita.</li>';
+  } catch (e) {}
+}
+
+/* ---------- visitatori ---------- */
+$('viewersBtn').addEventListener('click', () => { S.view = 'viewers'; S.g = null; $('side').hidden = true; renderList(); renderViewers(); });
+async function renderViewers(quiet) {
+  let r; try { r = await api('/api/viewers'); } catch (e) { return; }
+  const key = JSON.stringify(r); if (quiet && $('ed').dataset.key === key) return; $('ed').dataset.key = key;
+  const open = S.openViewer;
+  $('ed').innerHTML = `<div class="head"><h2>Visitatori</h2><div class="acts"><span class="muted">${r.viewers.length} profili</span></div></div>
+  <p class="muted" style="margin-top:0">Qui vedi chi si è creato un profilo, quando è entrato e cosa ha guardato, scaricato o scelto. Per obbligare il profilo, attiva «Chiedi il profilo» nella galleria.</p>
+  ${r.viewers.map(v => `<div class="vw"><div class="top"><div><h3>${esc(v.name)}</h3><span class="muted">${esc(v.email)}</span>${v.blocked ? ' <span class="pill off">disattivato</span>' : ''}</div>
+    <div class="acts tight"><button class="btn" data-vact="${v.id}">${open === v.id ? 'Nascondi attività' : 'Attività'}</button><button class="btn" data-vblock="${v.id}" data-b="${v.blocked ? 0 : 1}">${v.blocked ? 'Riattiva' : 'Disattiva'}</button><button class="btn" data-vdel="${v.id}" data-n="${esc(v.name)}">Elimina</button></div></div>
+    <div class="stats"><span>Ultimo accesso <b>${ago(v.lastSeen)}</b></span><span><b>${v.views}</b> visite</span><span><b>${v.plays}</b> video visti</span><span><b>${v.downloads}</b> download</span><span><b>${v.zips}</b> zip</span><span><b>${v.likes}</b> ♥</span></div>
+    <div>${v.galleries.map(gg => `<span class="pill">${esc(gg.title)} · ${gg.views} visit${gg.views === 1 ? 'a' : 'e'}</span>`).join('') || '<span class="note">Nessuna galleria aperta</span>'}</div>
+    <small class="muted">Profilo creato ${ago(v.createdAt)}${v.from ? ' da «' + esc(v.from) + '»' : ''}</small>
+    ${open === v.id ? '<ul class="feed" id="vFeed" style="margin-top:12px"><li class="muted">Carico…</li></ul>' : ''}</div>`).join('') || '<div class="empty" style="min-height:20vh"><p>Ancora nessun profilo. I visitatori possono crearlo dal pulsante «Accedi» nella galleria.</p></div>'}
+  ${r.anon ? `<div class="vw"><div class="top"><div><h3>Visitatori senza profilo</h3><span class="muted">Chi ha aperto il link senza accedere</span></div><div class="acts tight"><button class="btn" data-vact="anon">${open === 'anon' ? 'Nascondi attività' : 'Attività'}</button></div></div>
+    <div class="stats"><span>Ultima visita <b>${ago(r.anon.last)}</b></span><span><b>${r.anon.views}</b> visite</span><span><b>${r.anon.plays}</b> video visti</span><span><b>${r.anon.downloads}</b> download</span><span><b>${r.anon.zips}</b> zip</span><span><b>${r.anon.likes}</b> ♥</span></div>${open === 'anon' ? '<ul class="feed" id="vFeed" style="margin-top:12px"><li class="muted">Carico…</li></ul>' : ''}</div>` : ''}`;
+  if (open && $('vFeed')) { try { const a = await api(`/api/activity?u=${open}&limit=200`); $('vFeed').innerHTML = a.activity.map(x => actLine(x, true)).join('') || '<li class="muted">Nessuna attività.</li>'; } catch (e) {} }
+}
+$('ed').addEventListener('click', async e => {
+  if (S.view !== 'viewers') return;
+  const a = e.target.closest('[data-vact]'), b = e.target.closest('[data-vblock]'), d = e.target.closest('[data-vdel]');
+  if (a) { S.openViewer = S.openViewer === a.dataset.vact ? null : a.dataset.vact; renderViewers(); }
+  if (b) { await api('/api/viewers/' + b.dataset.vblock, { method: 'PATCH', body: JSON.stringify({ blocked: b.dataset.b === '1' }) }); toast(b.dataset.b === '1' ? 'Profilo disattivato: non può più entrare' : 'Profilo riattivato'); renderViewers(); refreshState(); }
+  if (d) ask(`Eliminare il profilo di ${d.dataset.n}?`, 'Il profilo e le sue preferite vengono cancellati. La cronologia resta come «Profilo eliminato».', async () => { await api('/api/viewers/' + d.dataset.vdel, { method: 'DELETE' }); renderViewers(); refreshState(); });
+});
+
+/* ---------- account dello studio ---------- */
+function openAcct() {
+  const st = S.state, o = st.owner, t = st.tunnel, box = $('acctBox');
+  const remote = [t.status === 'on' ? t.url + '/studio' : '', ...(st.lan || []).map(u => u + '/studio')].filter(Boolean);
+  box.innerHTML = `<h2 style="font-size:28px;margin-bottom:6px">${o ? 'Account dello studio' : 'Crea l\'account dello studio'}</h2>
+    <p class="muted" style="margin-top:0">${o ? 'Con questo account entri nello Studio da qualsiasi dispositivo, carichi foto e video e controlli i visitatori.' : 'Ti serve per entrare nello Studio dal telefono o da un altro computer. Dal computer dello studio entri sempre senza password.'}</p>
+    <form id="of">
+      <label class="fld">Nome dello studio<input id="oN" value="${esc(o?.name || '')}" autocomplete="organization"></label>
+      <label class="fld">Email<input id="oE" type="email" required value="${esc(o?.email || '')}" autocomplete="username"></label>
+      ${o && !st.local ? '<label class="fld">Password attuale<input id="oC" type="password" autocomplete="current-password" required></label>' : ''}
+      <label class="fld">${o ? 'Nuova password (lascia vuoto per non cambiarla)' : 'Password (almeno 8 caratteri)'}<input id="oP" type="password" autocomplete="new-password" ${o ? '' : 'required'} minlength="8"></label>
+      <label class="fld">Ripeti la password<input id="oP2" type="password" autocomplete="new-password" ${o ? '' : 'required'}></label>
+      <button class="btn pri" style="width:100%">${o ? 'Salva' : 'Crea account'}</button><p class="note" id="oM" role="alert"></p>
+    </form>
+    ${o ? `<h3 style="font-size:16px;font-weight:500;margin:18px 0 6px">Studio da altri dispositivi</h3>${remote.length ? remote.map((u, i) => `<p class="muted" style="margin:4px 0 0">${i === 0 && t.status === 'on' ? 'Da ovunque, via internet' : 'Dalla stessa rete Wi-Fi'}</p><div class="link"><input readonly value="${esc(u)}"><button class="btn" data-copy="${esc(u)}">Copia</button></div>`).join('') : '<p class="note">Attiva il link pubblico per entrare da fuori casa.</p>'}<p class="note">${t.fixed ? 'Indirizzo fisso: salvalo tra i preferiti del telefono.' : 'Il link via internet cambia a ogni riavvio del programma.'}</p><p class="note">Cartella dei dati: ${esc(st.dataDir || '')}</p>` : ''}
+    <div class="acts" style="justify-content:flex-end;margin-top:14px">${st.local ? '' : '<button class="btn" id="oOut">Esci</button>'}<button class="btn" id="oX">Chiudi</button></div>`;
+  $('acctM').classList.add('open');
+  $('oX').onclick = () => $('acctM').classList.remove('open');
+  $('oOut')?.addEventListener('click', async () => { await G.api('/auth/logout', { method: 'POST' }).catch(() => {}); location.reload(); });
+  box.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy, b.previousElementSibling));
+  $('of').addEventListener('submit', async e => {
+    e.preventDefault(); const m = $('oM');
+    if ($('oP').value !== $('oP2').value) return m.textContent = 'Le due password non coincidono';
+    try { await api('/api/owner', { method: 'POST', body: JSON.stringify({ name: $('oN').value, email: $('oE').value, password: $('oP').value, current: $('oC')?.value }) }); toast(o ? 'Account aggiornato' : 'Account creato: ora puoi entrare da altri dispositivi'); await refreshState(); openAcct(); }
+    catch (er) { m.textContent = er.message; }
+  });
+}
+$('acctBtn').addEventListener('click', openAcct); $('ownerBannerBtn').addEventListener('click', openAcct);
+$('acctM').addEventListener('click', e => { if (e.target === $('acctM')) $('acctM').classList.remove('open'); });
+
+/* ---------- elaborazione immagini nel browser ---------- */
+function loadImg(src) {
+  return new Promise((ok, ko) => { const url = src instanceof Blob ? URL.createObjectURL(src) : src; const im = new Image(); im.decoding = 'async'; im.onload = () => ok(Object.assign(im, { _u: src instanceof Blob ? url : null })); im.onerror = () => ko(new Error('Formato non leggibile')); im.src = url; });
+}
+function toJpeg(im, max, q, wm) {
+  const W = im.naturalWidth, H = im.naturalHeight, k = max ? Math.min(1, max / Math.max(W, H)) : 1, w = Math.round(W * k), h = Math.round(H * k);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h);
+  if (wm) { x.font = `${Math.round(Math.max(w, h) / 28)}px Italiana, Georgia, serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = 'rgba(255,255,255,.55)'; x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = Math.max(4, w / 300); x.fillText(wm, w / 2, h / 2); }
+  return new Promise((ok, ko) => c.toBlob(b => b ? ok(b) : ko(new Error('Conversione non riuscita')), 'image/jpeg', q));
+}
+/* la filigrana dei video: un'immagine trasparente con il testo, che il computer dello studio applica a ogni fotogramma */
+async function ensureWmPng(g) {
+  if (!g.share.vWm || !g.photos.some(isVid)) return;
+  const text = g.share.wmText || ''; if (g.wmPng && g.wmPng.text === text) return;
+  try { await document.fonts.load('200px Italiana'); } catch (e) {}
+  const c = document.createElement('canvas'), x = c.getContext('2d'), font = '200px Italiana, Georgia, serif';
+  x.font = font; c.width = Math.max(100, Math.ceil(x.measureText(text || ' ').width) + 80); c.height = 300;
+  x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = 'rgba(255,255,255,.55)'; x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 18; x.fillText(text, c.width / 2, c.height / 2);
+  const blob = await new Promise(ok => c.toBlob(ok, 'image/png'));
+  await api(`/api/galleries/${g.id}/wmpng?text=${encodeURIComponent(text)}`, { method: 'PUT', body: blob, headers: { 'Content-Type': 'application/octet-stream' } });
+  g.wmPng = { text };
+}
+const put = (g, p, v, blob, onp) => upload(`/api/galleries/${g.id}/photos/${p.id}/${v}`, blob, onp);
+async function deliverables(g, p, im) {
+  const rk = g.renderKey, q = QUAL.find(q => q.id === g.share.quality), wm = g.share.wm ? g.share.wmText : '';
+  if (g.needsRender) {
+    if (q.id !== 'orig' || wm) p.files.dl = await put(g, p, 'dl', await toJpeg(im, q.max, q.q || .95, wm));
+    if (wm) { p.files.wview = await put(g, p, 'wview', await toJpeg(im, 2048, .85, wm)); p.files.wthumb = await put(g, p, 'wthumb', await toJpeg(im, 640, .8, wm)); }
+  }
+  await api(`/api/galleries/${g.id}/photos/${p.id}/rendered`, { method: 'POST', body: JSON.stringify({ rk }) }); p.rk = rk;
+}
+function progress(done, tot, label) {
+  $('prog')?.classList.toggle('on', tot > 0 && done < tot);
+  if ($('fill')) $('fill').style.width = (tot ? done / tot * 100 : 0) + '%';
+  if ($('progT')) $('progT').textContent = label;
+}
+/* data di scatto dai dati EXIF delle foto JPEG (se manca, la data del file) */
+async function exifDate(f) {
+  try {
+    if (!/\.jpe?g$/i.test(f.name) && f.type !== 'image/jpeg') return null;
+    const b = new DataView(await f.slice(0, 256 * 1024).arrayBuffer());
+    if (b.getUint16(0) !== 0xFFD8) return null;
+    let o = 2;
+    while (o + 10 < b.byteLength) {
+      const mk = b.getUint16(o), len = b.getUint16(o + 2);
+      if ((mk & 0xFF00) !== 0xFF00) return null;
+      if (mk === 0xFFE1 && b.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = b.getUint16(t) === 0x4949, u16 = x => b.getUint16(t + x, le), u32 = x => b.getUint32(t + x, le);
+        const ifd = (off, tag) => { const n = u16(off); for (let i = 0; i < n; i++) { const e = off + 2 + i * 12; if (u16(e) === tag) return e; } return -1; };
+        const str = e => { const cnt = u32(e + 4), at = cnt > 4 ? u32(e + 8) : e + 8; let s = ''; for (let i = 0; i < cnt - 1; i++) s += String.fromCharCode(b.getUint8(t + at + i)); return s; };
+        const i0 = u32(4); let d = null; const e = ifd(i0, 0x8769);
+        if (e >= 0) { const e2 = ifd(u32(e + 8), 0x9003); if (e2 >= 0) d = str(e2); }
+        if (!d) { const e3 = ifd(i0, 0x0132); if (e3 >= 0) d = str(e3); }
+        const m = d && d.match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);
+        return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).toISOString() : null;
+      }
+      if (mk === 0xFFDA) return null;
+      o += 2 + len;
+    }
+  } catch (e) {}
+  return null;
+}
+function videoMeta(f) {
+  return new Promise(ok => {
+    const v = document.createElement('video'), u = URL.createObjectURL(f);
+    const done = r => { clearTimeout(tm); URL.revokeObjectURL(u); v.removeAttribute('src'); ok(r); };
+    const tm = setTimeout(() => done({}), 8000);
+    v.preload = 'metadata'; v.muted = true;
+    v.onloadedmetadata = () => done({ w: v.videoWidth, h: v.videoHeight, dur: isFinite(v.duration) ? v.duration : 0 });
+    v.onerror = () => done({}); v.src = u;
+  });
+}
+const isVideoFile = f => f.type.startsWith('video/') || /\.(mp4|mov|m4v|webm|mkv|avi|3gp|mts)$/i.test(f.name);
+async function addFiles(files) {
+  const g = S.g; if (!g) return;
+  const list = [...files].filter(f => isVideoFile(f) || f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif|tiff?)$/i.test(f.name));
+  if (!list.length) return toast('Nessuna foto o video riconosciuto');
+  let done = 0, failed = 0, vids = 0; S.busy++;
+  const lbl = () => `Carico ${done} di ${list.length}…`;
+  const work = async f => {
+    try {
+      const ext = (f.name.match(/\.([a-z0-9]+)$/i)?.[1] || (isVideoFile(f) ? 'mp4' : 'jpg')).toLowerCase();
+      if (isVideoFile(f)) {
+        const m = await videoMeta(f);
+        const p = await api(`/api/galleries/${g.id}/photos`, { method: 'POST', body: JSON.stringify({ type: 'video', name: f.name, ext, w: m.w, h: m.h, dur: m.dur, taken: new Date(f.lastModified || Date.now()).toISOString() }) });
+        g.photos.push(p); if (S.g === g) renderGrid();
+        p.files.orig = await put(g, p, 'orig', f, fr => progress(done + fr, list.length, `Carico il video «${f.name}»: ${Math.round(fr * 100)}%`));
+        vids++;
+      } else {
+        const im = await loadImg(f), ex = await exifDate(f);
+        const p = await api(`/api/galleries/${g.id}/photos`, { method: 'POST', body: JSON.stringify({ type: 'photo', name: f.name, ext, w: im.naturalWidth, h: im.naturalHeight, taken: ex || new Date(f.lastModified || Date.now()).toISOString(), takenSrc: ex ? 'exif' : 'file' }) });
+        g.photos.push(p); if (S.g === g) renderGrid();
+        // stessa scelta automatica del server: la prima orizzontale e la prima verticale diventano le copertine
+        if (!g.cover.photoId && (!p.h || p.w >= p.h)) g.cover.photoId = p.id; if (!g.cover.photoIdV && p.h > p.w) g.cover.photoIdV = p.id;
+        p.files.orig = await put(g, p, 'orig', f);
+        p.files.view = await put(g, p, 'view', await toJpeg(im, 2048, .85));
+        p.files.thumb = await put(g, p, 'thumb', await toJpeg(im, 640, .8));
+        await deliverables(g, p, im);
+        if (im._u) URL.revokeObjectURL(im._u);
+      }
+    } catch (e) { failed++; console.warn(f.name, e); }
+    done++; progress(done, list.length, lbl());
+    if (S.g === g && done % 4 === 0) { renderGrid(); renderCover(); }
+  };
+  progress(0, list.length, lbl());
+  const it = list[Symbol.iterator](); await Promise.all([0, 1, 2].map(async () => { for (const f of it) await work(f); }));
+  S.busy--; progress(1, 1, '');
+  if (S.g === g) { renderGrid(); renderCover(); }
+  refreshState();
+  toast(failed ? `Caricati ${list.length - failed} file, ${failed} non leggibili (es. HEIC su Chrome: usa Safari o JPG)` : `Caricati ${list.length} file${vids ? ': i video si preparano sul computer dello studio' : ''}`, 5000);
+  scheduleRender();
+}
+/* quando cambi qualità o filigrana, prepara di nuovo le versioni per il cliente */
+let rT; function scheduleRender() { clearTimeout(rT); rT = setTimeout(renderPass, 800); }
+async function renderPass() {
+  const g = S.g; if (!g || S.rendering || S.busy) return scheduleRender();
+  try { await ensureWmPng(g); } catch (e) { console.warn(e); }
+  const todo = () => g.photos.filter(p => !isVid(p) && p.files.orig && p.rk !== g.renderKey);
+  if (!todo().length) return;
+  S.rendering = true; const rk = g.renderKey, list = todo(); let done = 0;
+  progress(0, list.length, 'Preparo le foto per il cliente…');
+  const it = list[Symbol.iterator]();
+  await Promise.all([0, 1].map(async () => {
+    for (const p of it) {
+      if (S.g !== g || g.renderKey !== rk) return;
+      try { const im = await loadImg(`/api/galleries/${g.id}/photos/${p.id}/orig`); await deliverables(g, p, im); } catch (e) { console.warn(e); }
+      done++; progress(done, list.length, `Preparo le foto per il cliente: ${done} di ${list.length}`);
+    }
+  }));
+  S.rendering = false; progress(1, 1, '');
+  if (S.g === g && g.renderKey !== rk) scheduleRender(); else if (done) toast('Foto pronte per il cliente');
+}
+
+refreshState().then(() => { const gs = S.state?.galleries || []; if (gs.length) openGallery(gs[0].id); });
+setInterval(refreshState, 4000);
+}
+</script>
+</body>
+</html>

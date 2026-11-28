@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Accedi · Studio</title>
+<link rel="stylesheet" href="/static/comune.css">
+<style>
+.gate{min-height:calc(100svh - 61px);display:grid;place-items:center;padding:24px;text-align:center}
+.gate form{width:min(380px,100%)}
+.gate h2{font-size:40px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header class="bar"><span class="brand">Galleria Clienti <span class="muted" style="font-family:var(--bodyF)">· Studio</span></span></header>
+<main class="gate">
+  <form id="f">
+    <h2>Accedi allo Studio</h2>
+    <p class="muted">Usa l'account dello studio che hai creato sul computer dove gira la galleria.</p>
+    <label class="fld" style="margin-top:18px">Email<input id="e" type="email" autocomplete="username" required></label>
+    <label class="fld">Password<input id="p" type="password" autocomplete="current-password" required></label>
+    <button class="btn pri" style="width:100%">Entra</button>
+    <p class="note" id="m" role="alert"></p>
+  </form>
+</main>
+<script src="/static/comune.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+G.api('/auth/setup').then(r => {
+  if (!r.needed) return;
+  $('f').innerHTML = `<h2>Crea l'account dello studio</h2>
+    <p class="muted">Primo accesso. Inserisci il codice a 6 cifre: è nel file «CODICE-PRIMO-ACCESSO.txt» nella cartella dei dati del computer della galleria (e nella sua finestra, se è aperta).</p>
+    <label class="fld" style="margin-top:18px">Codice<input id="c" inputmode="numeric" autocomplete="one-time-code" required></label>
+    <label class="fld">Nome dello studio<input id="n" autocomplete="organization"></label>
+    <label class="fld">Email<input id="e" type="email" autocomplete="username" required></label>
+    <label class="fld">Password (almeno 8 caratteri)<input id="p" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn pri" style="width:100%">Crea account ed entra</button><p class="note" id="m" role="alert"></p>`;
+  $('f').dataset.setup = '1';
+}).catch(() => {});
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault(); const m = document.getElementById('m'); m.textContent = '';
+  if ($('f').dataset.setup) {
+    try { await G.api('/auth/setup', { method: 'POST', body: JSON.stringify({ code: $('c').value, name: $('n').value, email: $('e').value, password: $('p').value }) }); location.reload(); }
+    catch (er) { m.textContent = er.message; }
+    return;
+  }
+  try { await G.api('/auth/login', { method: 'POST', body: JSON.stringify({ email: document.getElementById('e').value, password: document.getElementById('p').value, owner: true }) }); location.reload(); }
+  catch (er) { m.textContent = er.message; }
+});
+</script>
+</body>
+</html>
